@@ -4,7 +4,6 @@ local config = wezterm.config_builder()
 config.front_end = "OpenGL"
 
 package.path = wezterm.config_dir .. '/?.lua;' .. package.path
-local smart = require('smart-splits')
 
 -- https://wezterm.org/colorschemes/index.html
 config.color_scheme = 'OneDark (base16)'
@@ -33,16 +32,18 @@ config.keys = {
         mods = 'LEADER',
         action = wezterm.action.SplitVertical { domain = 'CurrentPaneDomain' },
     },
-
-    -- Move between split panes: Alt + h/j/k/l
-    smart.split_nav('move', 'h'),
-    smart.split_nav('move', 'j'),
-    smart.split_nav('move', 'k'),
-    smart.split_nav('move', 'l'),
-    -- Resize panes: Ctrl + Alt + h/j/k/l
-    smart.split_nav('resize', 'h'),
-    smart.split_nav('resize', 'j'),
-    smart.split_nav('resize', 'k'),
-    smart.split_nav('resize', 'l'),
 }
+
+local plugin_path = '@smart_splits_plugin@'
+package.path = package.path .. ';' .. plugin_path .. '/plugin/?.lua;' .. plugin_path .. '/plugin/?/init.lua'
+local smart_splits = dofile(plugin_path .. '/plugin/init.lua')
+
+smart_splits.apply_to_config(config, {
+    direction_keys = { 'h', 'j', 'k', 'l' },
+    modifiers = {
+        resize = 'CTRL|ALT',
+        move = 'ALT',
+    },
+})
+
 return config
